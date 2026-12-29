@@ -1,0 +1,14 @@
+# une mise a jour du site est vue tout de suite
+AddType image/webp .webp
+AddType font/woff2 .woff2
+<IfModule mod_headers.c>
+<FilesMatch "\.(html|js)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>
+# fichiers techniques invisibles
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule (^|/)\.git - [F,L]
+</IfModule>
+Options -Indexes

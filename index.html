@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>GEEZ DAMS scroll zoom</title>
+<meta name="claude:search" content="Page d'accueil GEEZ DAMS avec zoom au scroll : on avance dans un couloir de néons bleu et rose, on traverse le logo pixel blanc et les bulles flottantes, puis Coming Soon apparaît sur le mur du fond.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="GEEZ DAMS. Coming soon.">
+<meta name="theme-color" content="#1c0033">
+<link rel="icon" type="image/webp" href="assets/bulle-6.webp">
+<link rel="preload" as="image" href="assets/couloir.webp">
+<style>
+@font-face{font-family:"Source Sans 3";src:url(assets/source-sans-3.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0}
+html{background:#1c0033;scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+.piste{height:600vh}
+/* --u = 1 pixel de la maquette (3071 px de large sur desktop, 1125 px sur mobile) */
+.scene{--u:min(100vw / 3071,100vh / 1100);position:fixed;top:0;left:0;width:100%;height:100vh;overflow:hidden;color:#fff;
+  background:url(assets/couloir.webp) center/cover;font-family:"Source Sans 3","Myriad Pro","Segoe UI",sans-serif}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+/* Bulles : x et y ont chacun leur durée, donc aucune trajectoire ne se répète à l'identique
+   et aucune bulle n'est synchronisée avec une autre. */
+.b{position:absolute;width:calc(var(--w)*var(--u));pointer-events:none}
+.b i,.b img{display:block;width:100%;will-change:transform}
+.b .x{animation:x var(--tx) ease-in-out var(--d) infinite alternate}
+.b .y{animation:y var(--ty) ease-in-out var(--d) infinite alternate}
+.b img{height:auto;animation:r var(--tr) ease-in-out var(--d) infinite alternate}
+@keyframes x{from{transform:translate3d(calc(var(--ax)*-1*var(--u)),0,0)}to{transform:translate3d(calc(var(--ax)*var(--u)),0,0)}}
+@keyframes y{from{transform:translate3d(0,calc(var(--ay)*-1*var(--u)),0)}to{transform:translate3d(0,calc(var(--ay)*var(--u)),0)}}
+@keyframes r{from{transform:rotate(calc(var(--r)*-1)) scale(.97)}to{transform:rotate(var(--r)) scale(1.04)}}
+.b1{--w:1133;--ax:60;--ay:42;--r:2.5deg;--tx:8.3s;--ty:5.9s;--tr:11.3s;--d:-3.1s;left:calc(-252*var(--u));top:calc(-217*var(--u))}
+.b2{--w:874;--ax:48;--ay:70;--r:5deg;--tx:10.7s;--ty:7.9s;--tr:14.9s;--d:-6.7s;right:calc(-227*var(--u));top:calc(-220*var(--u))}
+.b3{--w:715;--ax:52;--ay:62;--r:5deg;--tx:7.1s;--ty:5.3s;--tr:9.7s;--d:-1.9s;right:calc(-280*var(--u));bottom:calc(23*var(--u))}
+.b4{--w:743;--ax:75;--ay:52;--r:4deg;--tx:9.1s;--ty:6.7s;--tr:12.7s;--d:-8.3s;left:calc(50% + 184*var(--u));bottom:calc(-220*var(--u))}
+.b5{--w:660;--ax:55;--ay:58;--r:6deg;--tx:11.9s;--ty:7.3s;--tr:13.7s;--d:-4.7s;left:calc(-220*var(--u));bottom:calc(-312*var(--u))}
+.b6{--w:116;--ax:70;--ay:105;--r:28deg;--tx:6.1s;--ty:4.3s;--tr:8.9s;--d:-2.3s;left:calc(50% - 1062*var(--u));top:calc(50% + 69*var(--u))}
+
+
+.texte{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.aide{position:absolute;left:50%;top:calc(100svh - 54px);transform:translateX(-50%);font-size:15px;line-height:1;text-align:center;white-space:nowrap}
+.aide::after{content:"";display:block;width:14px;height:14px;margin:0 auto;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);animation:bas 1.6s ease-in-out infinite}
+@keyframes bas{50%{transform:translateY(7px) rotate(45deg)}}
+
+@media (max-aspect-ratio:4/5){
+  .scene{--u:min(100vw / 1125,100vh / 1800)}
+  .b1{left:calc(-668*var(--u));top:calc(78*var(--u))}
+  .b1 img{-webkit-mask:linear-gradient(transparent 30%,#000 50%);mask:linear-gradient(transparent 30%,#000 50%)}
+  .b2{right:calc(-253*var(--u));top:calc(-300*var(--u))}
+  .b3{right:calc(-393*var(--u));bottom:auto;top:calc(50% + 86*var(--u))}
+  .b4{left:auto;right:calc(-306*var(--u));bottom:calc(-239*var(--u) - clamp(0px,(2436*var(--u) - 100vh)*.4,200*var(--u)))}
+  .b5{left:calc(-241*var(--u));bottom:calc(-238*var(--u))}
+  .b6{--ax:45;--ay:85;left:calc(50% - 457*var(--u));top:calc(50% + 333*var(--u))}
+}
+@media (prefers-reduced-motion:reduce){.b i,.b img,.aide::after{animation:none}}
+</style>
+</head>
+<body>
+<div class="piste"></div>
+<main class="scene">
+  <canvas id="couloir" aria-hidden="true"></canvas>
+  <canvas id="fond" aria-hidden="true"></canvas>
+  <div aria-hidden="true">
+    <div class="b b1"><i class="x"><i class="y"><img src="assets/bulle-1.webp" width="1133" height="490" alt=""></i></i></div>
+    <div class="b b2"><i class="x"><i class="y"><img src="assets/bulle-2.webp" width="874" height="837" alt=""></i></i></div>
+    <div class="b b3"><i class="x"><i class="y"><img src="assets/bulle-3.webp" width="715" height="490" alt=""></i></i></div>
+    <div class="b b4"><i class="x"><i class="y"><img src="assets/bulle-4.webp" width="743" height="755" alt=""></i></i></div>
+    <div class="b b5"><i class="x"><i class="y"><img src="assets/bulle-5.webp" width="660" height="760" alt=""></i></i></div>
+    <div class="b b6"><i class="x"><i class="y"><img src="assets/bulle-6.webp" width="116" height="133" alt=""></i></i></div>
+  </div>
+  <canvas id="logo" aria-hidden="true"></canvas>
+  <div class="texte"><h1>GEEZ DAMS</h1><p>Coming soon</p></div>
+  <div class="aide" aria-hidden="true"></div>
+</main>
+<script src="assets/couloir.js"></script>
+<script>
+{
+  // --- Réglages -----------------------------------------------------------
+  const LOGO_Z = .42;                              // moment (0 à 1) où l'on traverse le logo
+  const BULLES_Z = [.50, .43, .62, .56, .47, .34]; // moment où l'on dépasse chaque bulle
+  const FLOU = 1;                                  // force du flou de profondeur : 0 = aucun
+  const DOUCEUR = .11;                             // inertie : plus petit = plus doux
+  // Géométrie du couloir, mesurée dans couloir.webp (1920 x 1080)
+  const VX = 961, VY = 534, MUR = 142, RATIO = .897, PAS = .000241;
+
+  const POLICE = 'px "Source Sans 3","Myriad Pro","Segoe UI",sans-serif';
+  const $ = s => document.querySelector(s);
+  const P = {geez: new Path2D('M130 201.2 122.3 230H23.9L32.8 197.1H0L43.9 32.9H76.7L85.4 0H249.3L231.7 65.7H198.9L207.8 32.9H109.5L65.6 197.1H127L132.1 193L148.6 131.4H115.9L124.5 98.6H222.9L187.8 230H155L163.9 197.1H135.2ZM220.6 230 282 0H445.9L437.2 32.9H338.9L321.2 98.6H419.5L410.8 131.4H312.5L295 197.1H393.3L384.5 230ZM417.2 230 478.7 0H642.6L633.9 32.9H535.6L517.9 98.6H616.2L607.5 131.4H509.2L491.6 197.1H590L581.1 230ZM797.8 32.9H666.7L675.3 0H872L854.5 65.7H821.7L812.8 98.6H780.1L771.4 131.4H705.8L688.3 197.1H819.4L810.5 230H613.9L640.3 131.4H673.1L681.7 98.6H714.5L723.4 65.7H788.9Z'), dams: new Path2D('M177.1 209.5V209.2H7.4L3.1 220.8H164.1Q174.5 215 177.1 209.5ZM112.6 196.4H72.4L72.9 194.3H12.7L8.7 205H178.5L182.4 194.3H118.7Q115.6 196.4 112.6 196.4ZM137 230Q141.4 230 147 228.3Q152.7 226.6 158.4 223.9H2.2L0 230ZM123.5 189.4H184.1L187.6 179.3H127ZM14.4 189.4H74.6L78.5 179.3H17.9ZM128.7 173.8H189.4L192.8 164.3H132.2ZM19.6 173.8H80.3L83.8 164.3H23.1ZM134.4 158.2H195L198.1 149.4H137.4ZM25.3 158.2H86L89 149.4H28.4ZM171.5 31.5Q173.7 31.5 175.8 33.6H239.5L240.8 29.9H70.7L69.4 33.6H130.5L131.3 31.5ZM30.5 142.6H91.6L94.2 134.4H33.6ZM140.1 142.6H200.7L203.8 134.4H142.7ZM245.6 15H76.4L75 17.7H245.2Q245.6 16.8 245.6 15ZM36.2 127.1H96.9L99.9 119.4H38.8ZM145.3 127.1H206.4L209 119.4H148.3ZM41.9 111.5H102.5L105.2 104.5H44.1ZM151 111.5H211.6L214.2 104.5H153.6ZM47.1 95.9H108.2L110.4 89.5H49.7ZM156.6 95.9H217.3L219.5 89.5H158.8ZM52.8 80.3H113.9L115.6 74.5H55ZM162.3 80.3H223L225.1 74.5H164.1ZM229.5 0H81.6L80.7 2.1H233.9Q233 1.5 231.7 1.1Q230.4 0.6 229.5 0ZM58.5 64.8H119.1L121.3 59.6H60.2ZM167.5 64.8H228.6L230.4 59.6H169.7ZM64.1 49.2H124.8L126.5 44.6H65.4ZM173.2 49.2H233.9L235.6 44.6H175ZM327.7 169.8 326.8 173.8H387L388.3 164.3H225.6L220.3 173.8H312.8ZM228.6 158.2H389.2L390.5 149.4H233.4ZM318.5 220.8H379.6L381.3 209.2H320.7ZM194.2 220.8H254.8L261.4 209.2H200.7ZM202.9 205H263.5L269.6 194.3H209ZM321.1 205H381.8L383.5 194.3H323.3ZM275.3 183.9 292.3 179.3H217.3L211.6 189.4H272.3ZM324.2 189.4H384.4L386.1 179.3H325.9ZM303.7 142.6H391.8L393.1 134.4H334.7ZM349 48.6H350.4L349.9 49.2H406.2L407.1 44.6H291.5L288.8 49.2H348.6ZM237.4 142.6H297.6L302.4 134.4H241.7ZM246.1 127.1H306.3L310.2 119.4H250ZM336 127.1H394L395.3 119.4H337.3ZM254.4 111.5H314.6L318.5 104.5H258.3ZM338.6 111.5H396.6L397.5 104.5H339.9ZM297.6 33.6H408.8L409.3 29.9H299.7ZM263.1 95.9H323.3L326.8 89.5H266.6ZM378.3 230 379.2 223.9H317.6L316.8 230ZM250 230 253.1 223.9H192.4L189.4 230ZM341.6 95.9H398.8L400.1 89.5H342.5ZM271.8 80.3H331.6L334.7 74.5H274.9ZM344.2 80.3H401.4L402.3 74.5H345.6ZM280.5 64.8H339.9L342.9 59.6H283.2ZM347.3 64.8H404L404.9 59.6H348.2ZM306.3 17.7H411.4L411.9 15H308ZM315 2.1H413.6L414.1 0H316.3ZM507 127.1H616.1L621.7 119.4H565.9L562 125.8L562.4 119.4H506.6ZM507.4 142.6H604.3L610.4 134.4H507ZM507.9 158.2H592.9L599.5 149.4H507.4ZM506.1 93.8V95.9H563.7L564.2 89.5H447.7L445 95.9H505.2ZM639.6 95.9H699L701.6 89.5H585.5L581.2 95.9H638.8L640.5 93.8ZM508.3 173.8H581.2L588.1 164.3H507.9ZM401 220.8H460.7L465.1 209.2H405.3ZM595.1 220.8H654.9L659.3 209.2H599.5ZM450.7 80.3H564.6L565 74.5H452.9ZM508.7 189.4H569.8L577.2 179.3H508.3ZM591.2 80.3H704.6L706.8 74.5H595.1ZM406.6 205H466.4L470.3 194.3H410.6ZM600.8 205H660.6L664.5 194.3H604.7ZM412.3 189.4H472.1L475.6 179.3H415.8ZM606.5 189.4H666.2L669.7 179.3H610ZM509.2 205H558L565.9 194.3H508.7ZM417.6 173.8H477.3L480.8 164.3H421ZM611.7 173.8H671.5L675 164.3H615.2ZM456.4 64.8H565.9V59.6H458.1ZM601.2 64.8H710.3L712.1 59.6H604.7ZM423.2 158.2H483L486.1 149.4H426.3ZM617.4 158.2H677.2L680.2 149.4H620.4ZM428.5 142.6H488.7L491.3 134.4H431.5ZM623.1 142.6H682.4L685.4 134.4H625.7ZM509.6 220.8H546.3L555 209.2H509.2ZM462.1 49.2H566.8V44.6H463.4ZM611.3 49.2H716L717.3 44.6H614.3ZM434.1 127.1H493.9L497 119.4H436.7ZM628.3 127.1H688.1L690.7 119.4H631.3ZM439.8 111.5H499.6L502.2 104.5H442ZM634 111.5H693.7L695.9 104.5H636.6ZM506.6 111.5H562.8L563.3 104.5H506.1ZM571.1 111.5H627.4L632.7 104.5H575.9ZM651.8 230 654 223.9H594.3L592.1 230ZM457.7 230 459.9 223.9H400.1L397.9 230ZM467.3 33.6H567.6V29.9H468.6ZM621.7 33.6H721.2L722.5 29.9H623.9ZM473 17.7H568.5V15H474.3ZM631.8 17.7H726.9L728.2 15H633.5ZM539.7 230 544.1 223.9H509.6L510 230ZM478.6 2.1H569.4L569.8 0H479.5ZM641.8 2.1H732.6L733.4 0H643.1ZM843.8 209.5V209.2H681.1L676.7 220.8H830.7Q841.2 215 843.8 209.5ZM746.1 196.4 746.5 194.3H686.3L682.4 205H845.1L849.1 194.3H785.8Q782.7 196.4 780.1 196.4ZM825.1 223.9H675.8L673.7 230H803.7Q808 230 813.7 228.3Q819.4 226.6 825.1 223.9ZM771.4 127.1H869.1L856 119.4H758.3ZM744.3 111.5H842.1L829.9 104.5H732.1ZM798.5 142.6H867.4L870.4 134.4H784.1ZM790.2 189.4H850.8L854.3 179.3H793.7ZM688.1 189.4H748.3L752.2 179.3H691.6ZM795.4 173.8H856.5L860 164.3H798.9ZM721.2 95.9H815L803.7 89.5H723.4ZM801.1 158.2H862.2L865.2 149.4H804.1ZM813.3 31.5H846.4L845.6 33.6H906.2L907.5 29.9H744.8L743.5 33.6H807.2Q810.2 31.5 813.3 31.5ZM749.1 17.7H911.9L912.8 15H751.3Q749.6 16.8 749.1 17.7ZM726.9 80.3H788L787.5 80L789.3 74.5H729.1ZM732.6 64.8H792.8L795 59.6H734.3ZM771.8 2.1H917.1L918 0H777.5Q776.2 0.6 774.7 1.1Q773.1 1.5 771.8 2.1ZM839.9 49.2H900.5L902.3 44.6H841.6ZM737.8 49.2H798.5L800.2 44.6H739.5ZM693.3 173.8H753.9L754.4 173.2H693.7Z')};
+  const piste = $('.piste'), scene = $('.scene'), aide = $('.aide');
+  const bulles = [...document.querySelectorAll('.b')];
+  const calme = matchMedia('(prefers-reduced-motion:reduce)');
+  const cg = $('#couloir'), cf = $('#fond'), cl = $('#logo');
+  const xf = cf.getContext('2d'), xl = cl.getContext('2d');
+  const img = new Image(), flous = [new Image(), new Image(), new Image()];
+  const lisse = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+
+  // --- Couloir : avance réelle, pas un simple agrandissement ----------------
+  // Les murs sont périodiques en profondeur : chaque point est relu dans la même
+  // image fixe, un cran plus loin ou plus près. Les néons restent donc nets.
+  let gl = cg.getContext('webgl', {antialias: false, alpha: false}), U = null;
+  const FS = `precision highp float;
+    uniform sampler2D t, f1, f2, f3; uniform vec2 res, echelle, centre; uniform float d, bord, force;
+    float flou = 0.; // 0 = net, 3 = très flou
+    const vec2 V = vec2(${VX}., ${VY}.); const float M = ${MUR}., K = ${RATIO}, PAS = ${PAS};
+    vec3 lire(vec2 p){
+      vec2 q = (V + p) / vec2(1920., 1080.);
+      vec3 a = texture2D(f1, q).rgb;
+      if (flou < 1.) return mix(texture2D(t, q).rgb, a, flou);
+      vec3 b = texture2D(f2, q).rgb;
+      return flou < 2. ? mix(a, b, flou - 1.) : mix(b, texture2D(f3, q).rgb, flou - 2.);
+    }
+    float dedans(vec2 p){ vec2 q = V + p; return smoothstep(0., 160., min(q.x, 1920. - q.x)) * smoothstep(0., 110., min(q.y, 1080. - q.y)); }
+    void main(){
+      vec2 p = (vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) - centre) / echelle;
+      float r = max(max(abs(p.x), abs(p.y) * K), .001), mur = 1. / (1. / M - d);
+      vec3 c;
+      if (r < mur) c = lire(clamp(p * M / mur, vec2(-131., -148.), vec2(131., 148.)));
+      else {
+        flou = 3. * force * smoothstep(.22, 1.05, r / bord); // plus c'est proche, plus c'est flou
+        float f = fract(d / PAS), a = f * PAS, z = 1. / r;
+        float ka = z / (z + a), kb = z / max(z + a - PAS, 1e-5);
+        float wa = (1. - f) * step(M, r * ka), wb = f * dedans(p * kb) * step(1e-5, z + a - PAS);
+        wa += (1. - step(1e-4, wa + wb));
+        c = (lire(p * ka) * wa + lire(p * kb) * wb) / (wa + wb);
+      }
+      c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 200.;
+      gl_FragColor = vec4(c, 1.);
+    }`;
+  const initGL = () => {
+    const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { gl = null; return; }
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a');
+    gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
+    [img, ...flous].forEach((im, i) => {
+    gl.activeTexture(gl.TEXTURE0 + i);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+    gl.uniform1i(gl.getUniformLocation(pr, i ? 'f' + i : 't'), i);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    });
+    U = Object.fromEntries(['res', 'echelle', 'centre', 'd', 'bord', 'force'].map(n => [n, gl.getUniformLocation(pr, n)]));
+  };
+
+  // --- Mise en page ---------------------------------------------------------
+  let W, H, D, mob, u, sx, sy, cx, cy, course, murFinal, M, boites = [];
+  const mesurer = () => {
+    const w = scene.clientWidth, h = scene.clientHeight;
+    W = w; H = h; D = Math.min(devicePixelRatio || 1, 2);
+    mob = W / H <= .8;
+    u = mob ? Math.min(W / 1125, H / 1800) : Math.min(W / 3071, H / 1100);
+    if (mob) { sy = H / 1080 * 1.086; sx = sy * .6735; }
+    else sx = sy = Math.max(W / 1920, H / 1080) * 1.02;
+    cx = W * .5; cy = H * .5;
+    murFinal = mob ? Math.min(W * .45, H * .3) : Math.min(W * .34, H * .62);
+    course = 1 / MUR - sx / murFinal;
+    M = Math.round(Math.min(W, H) * .2);
+    cl.style.cssText = `inset:auto;left:${-M}px;top:${-M}px;width:${W + 2 * M}px;height:${H + 2 * M}px`; cl.dl = 0;
+    for (const c of [cg, cf]) { c.width = Math.round(W * D); c.height = Math.round(H * D); }
+    boites = bulles.map(b => [b.offsetLeft + b.offsetWidth / 2, b.offsetTop + b.offsetHeight / 2]);
+  };
+
+  // Flou, en pixels d'écran, d'un objet qui paraît z fois plus grand qu'au départ
+  const nappe = (z, k, max) => Math.min(max, FLOU * k * Math.pow(Math.max(0, z - 1.04), 1.2));
+
+  // --- Dessin ---------------------------------------------------------------
+  const trace = (x, path, X, Y, s, sv = s) => { x.save(); x.translate(X, Y); x.scale(s, sv); x.fill(path); x.restore(); };
+  const dessiner = p => {
+    const fixe = calme.matches, a = fixe ? (p > .5 ? 1 : 0) : 1 - Math.pow(1 - Math.min(1, p / .94), 1.35);
+    const d = course * a;
+    if (gl && U) {
+      gl.viewport(0, 0, cg.width, cg.height);
+      gl.uniform2f(U.res, cg.width, cg.height); gl.uniform2f(U.echelle, sx * D, sy * D); gl.uniform2f(U.centre, cx * D, cy * D); gl.uniform1f(U.d, d);
+      const bord = Math.max(W / 2 / sx, H / 2 / sy * RATIO);
+      // flou maximal limité par l'écart entre deux néons, pour qu'on les devine toujours
+      const maxi = Math.min(3, Math.max(.5, 1 + Math.log2(bord * bord * PAS / 5 / 7))) / 3;
+      gl.uniform1f(U.bord, bord); gl.uniform1f(U.force, fixe ? 0 : Math.min(1, FLOU * maxi * lisse(0, .22, a)));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    // Coming Soon, posé sur le mur du fond
+    const mur = MUR * sx / (1 - MUR * d);
+    xf.setTransform(D, 0, 0, D, 0, 0); xf.clearRect(0, 0, W, H); xf.globalAlpha = 1;
+    if (!U && img.naturalWidth) { // sans WebGL : simple agrandissement
+      const z = 1 / (1 - MUR * d);
+      xf.drawImage(img, cx - VX * sx * z, cy - VY * sy * z, 1920 * sx * z, 1080 * sy * z);
+    }
+    const vu = fixe ? a : lisse(.36, .62, a);
+    if (vu > 0) {
+      // en tout petit, taille fixée à l'arrivée
+      const s = mur / murFinal;
+      xf.save(); xf.translate(cx, cy); xf.scale(s, s);
+      xf.fillStyle = '#fff'; xf.globalAlpha = vu;
+      xf.font = Math.max((mob ? 52 : 51) * u, 14) + POLICE; xf.textAlign = 'center'; xf.textBaseline = 'middle';
+      xf.fillText('COMING SOON', 0, 0);
+      xf.restore();
+    }
+
+    // Logo : la caméra passe à travers
+    const reste = 1 - a / LOGO_Z;
+    const fl = fixe || reste <= .02 ? 0 : nappe(1 / reste, mob ? 3 : 4, M * .4);
+    const dl = fl > 3 ? 1 : D; // flou : inutile de dessiner en haute définition
+    if (cl.dl !== dl) { cl.dl = dl; cl.width = Math.round((W + 2 * M) * dl); cl.height = Math.round((H + 2 * M) * dl); }
+    xl.setTransform(1, 0, 0, 1, 0, 0); xl.clearRect(0, 0, cl.width, cl.height);
+    xl.setTransform(dl, 0, 0, dl, M * dl, M * dl);
+    cl.style.filter = fl > .15 ? `blur(${fl.toFixed(2)}px)` : '';
+    if (reste > .02) {
+      const z = u / reste, op = lisse(.03, .3, reste);
+      xl.fillStyle = '#fff'; xl.globalAlpha = op;
+      xl.translate(cx, cy); xl.scale(z, z);
+      if (mob) { trace(xl, P.geez, -392, -268, 782 / 872, 203 / 230); trace(xl, P.dams, -404, 15, 806 / 918, 203 / 230); }
+      else { trace(xl, P.geez, -899, -138, 1); trace(xl, P.dams, -18, -138, 1); }
+    }
+
+    // Bulles : chacune à sa profondeur
+    bulles.forEach((b, i) => {
+      const r = 1 - a / BULLES_Z[i], ok = r > .16;
+      b.style.visibility = ok ? '' : 'hidden';
+      if (!ok) return;
+      const z = 1 / r, [bx, by] = boites[i];
+      b.style.transform = `translate(${(bx - cx) * (z - 1)}px,${(by - cy) * (z - 1)}px) scale(${z})`;
+      b.style.opacity = lisse(.16, .4, r);
+      const fb = fixe ? 0 : nappe(z, mob ? 5 : 8, 40) / z;
+      b.style.filter = fb > .2 ? `blur(${fb.toFixed(1)}px)` : '';
+    });
+    aide.style.opacity = 1 - lisse(.01, .06, p);
+  };
+
+  // --- Scroll ---------------------------------------------------------------
+  let vise = 0, ici = -1, enCours = false;
+  const lire = () => { const m = piste.offsetHeight - innerHeight; vise = m > 0 ? Math.min(1, Math.max(0, scrollY / m)) : 0; };
+  const pas = () => {
+    const e = vise - ici;
+    ici = ici < 0 || calme.matches || Math.abs(e) < .0002 ? vise : ici + e * DOUCEUR;
+    dessiner(ici);
+    enCours = ici !== vise;
+    if (enCours) requestAnimationFrame(pas);
+  };
+  const reveiller = () => { if (!enCours) { enCours = true; requestAnimationFrame(pas); } };
+  const tout = () => { mesurer(); lire(); reveiller(); };
+  addEventListener('scroll', () => { lire(); reveiller(); }, {passive: true});
+  addEventListener('resize', tout);
+  calme.addEventListener('change', reveiller);
+  cg.addEventListener('webglcontextlost', e => { e.preventDefault(); U = null; });
+  cg.addEventListener('webglcontextrestored', () => { initGL(); reveiller(); });
+  const charge = (im, src) => new Promise(ok => { im.onload = im.onerror = ok; im.src = src; });
+  // images intégrées dans couloir.js : WebGL refuse celles d'une autre origine
+  Promise.all([charge(img, window.COULOIR || 'assets/couloir.webp'), ...flous.map((im, i) => charge(im, window.FLOUS?.[i] || 'assets/couloir.webp'))])
+    .then(() => { try { if (gl) initGL(); } catch { U = null; } reveiller(); });
+  document.fonts?.load('20px "Source Sans 3"').then(reveiller, () => {});
+  tout();
+}
+</script>
+</body>
+</html>
