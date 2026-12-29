@@ -43,6 +43,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-ev
 .pixels{position:absolute;inset:0;display:grid;grid-template:repeat(2,1fr)/repeat(4,1fr);pointer-events:none;list-style:none;padding:0}
 .pixels a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;height:100%;padding:12px;color:#fff;text-decoration:none;text-align:center;
   font-family:'Pixel Digivolve','Source Sans 3',sans-serif;font-size:clamp(20px,2.3vw,46px);line-height:1.1;-webkit-tap-highlight-color:transparent;outline:0 solid #fff;outline-offset:-4px;transition:background-color .18s}
+.pixels .bientot{display:flex;align-items:center;justify-content:center;height:100%;color:#fff;font:max(40*var(--u),14px)/1 "Source Sans 3","Myriad Pro","Segoe UI",sans-serif;text-transform:uppercase}
 .pixels span{opacity:var(--vu,0);transform:translateY(calc((1 - var(--vu,0))*10px))}
 .pixels.pret{pointer-events:auto}
 .pixels.pret a:hover{background-color:rgba(255,255,255,.14)}
@@ -99,8 +100,8 @@ button{appearance:none;border:0;background:none;color:#fff;cursor:pointer;-webki
 <script>
 {
   // --- Les 8 pixels de la fin ----------------------------------------------
-  // Vides pour l'instant. Pour en activer un : {nom: 'Mon projet', lien: '/mon-projet/'}
-  const PAGES = [{}, {}, {}, {}, {}, {}, {}, {}];
+  // « Coming soon » partout pour l'instant. Remplacer par la liste des 8 : {nom: 'Mon projet', lien: '/mon-projet/'}
+  const PAGES = [...Array(8)].map(() => ({nom: 'Coming soon'}));
   // --- Réglages -----------------------------------------------------------
   const LOGO_Z = .42;                              // moment (0 à 1) où l'on traverse le logo
   const BULLES_Z = [.50, .43, .62, .56, .47, .34]; // moment où l'on dépasse chaque bulle
@@ -357,9 +358,10 @@ button{appearance:none;border:0;background:none;color:#fff;cursor:pointer;-webki
     const li = document.createElement('li');
     li.style.setProperty('--c', SECOURS[i]);
     if (nom && lien) { const a = document.createElement('a'), t = document.createElement('span'); a.href = lien; t.textContent = nom; a.append(t); li.append(a); }
+    else if (nom) { const d = document.createElement('div'), t = document.createElement('span'); d.className = 'bientot'; t.textContent = nom; d.append(t); li.append(d); }
     grille.append(li);
   });
-  if (!PAGES.some(q => q.lien)) grille.setAttribute('aria-hidden', 'true');
+  if (!PAGES.some(q => q.lien || q.nom)) grille.setAttribute('aria-hidden', 'true');
 
   // --- Entrée : le zoom se joue tout seul -----------------------------------
   // Rythme du zoom, [moment, vitesse] : départ doux, puis deux fois plus vite une fois le logo traversé
