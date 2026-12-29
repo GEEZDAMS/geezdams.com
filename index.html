@@ -54,10 +54,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-ev
 /* « Pixels stylés » sous le logo, « Entrez » en bas, et retour depuis les 8 pixels */
 button{appearance:none;border:0;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .slogan{position:absolute;left:50%;top:calc(50% + 214*var(--u));transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;font:max(51*var(--u),16px)/1 "Source Sans 3","Myriad Pro","Segoe UI",sans-serif;text-transform:uppercase}
+.slogan span{display:inline-block;letter-spacing:.18em;margin-right:-.18em;transform:skewX(-16deg)} /* lettres écartées, inclinées comme le logo */
 @media (hover:hover){.entree:hover{opacity:.7!important}}
 .entree:active{opacity:.5!important}
 .entree:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .entree,.retour{position:absolute;left:50%;top:calc(100svh - 34px);transform:translate(-50%,-50%);width:72px;height:48px;font:max(22*var(--u),9px)/1 "Source Sans 3","Myriad Pro","Segoe UI",sans-serif;text-transform:uppercase}
+.entree{width:88px;font-size:max(30*var(--u),12px)}
 @media (hover:hover){.retour:hover{opacity:.7!important}}
 .retour:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 [inert]{pointer-events:none}
@@ -93,7 +95,7 @@ button{appearance:none;border:0;background:none;color:#fff;cursor:pointer;-webki
   <canvas id="logo" aria-hidden="true"></canvas>
   <div class="texte"><h1>GEEZ DAMS</h1></div>
   <ul class="pixels" aria-label="Portfolio" inert></ul>
-  <p class="slogan">Pixels stylés</p>
+  <p class="slogan"><span>Pixels stylés</span></p>
   <button class="entree" type="button">Entrez</button>
   <button class="retour" type="button" aria-label="Retour à l'accueil" style="visibility:hidden" inert>Retour</button>
 </main>
