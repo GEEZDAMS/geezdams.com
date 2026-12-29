@@ -16,8 +16,10 @@ html{background:#1c0033;scrollbar-width:none}
 html::-webkit-scrollbar{display:none}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 /* --u = 1 pixel de la maquette (3071 px de large sur desktop, 1125 px sur mobile) */
-.scene{--u:min(100vw / 3071,100vh / 1100);position:fixed;top:0;left:0;width:100%;height:100vh;overflow:hidden;color:#fff;
+/* --h = hauteur visible, sans les barres du navigateur mobile (100vh les compte en trop) */
+.scene{--h:100vh;--u:min(100vw / 3071,var(--h) / 1100);position:fixed;top:0;left:0;width:100%;height:100%;overflow:hidden;color:#fff;
   background:url(assets/fond.webp) center/100% 100%;font-family:"Source Sans 3","Myriad Pro","Segoe UI",sans-serif}
+@supports(height:100dvh){.scene{--h:100dvh}}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 
 /* Bulles : x et y ont chacun leur durée, donc aucune trajectoire ne se répète à l'identique
@@ -58,7 +60,7 @@ button{appearance:none;border:0;background:none;color:#fff;cursor:pointer;-webki
 @media (hover:hover){.entree:hover{opacity:.7!important}}
 .entree:active{opacity:.5!important}
 .entree:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.entree,.retour{position:absolute;left:50%;top:calc(100svh - 34px);transform:translate(-50%,-50%);width:72px;height:48px;font:max(22*var(--u),9px)/1 "Source Sans 3","Myriad Pro","Segoe UI",sans-serif;text-transform:uppercase}
+.entree,.retour{position:absolute;left:50%;top:calc(100% - 34px);transform:translate(-50%,-50%);width:72px;height:48px;font:max(22*var(--u),9px)/1 "Source Sans 3","Myriad Pro","Segoe UI",sans-serif;text-transform:uppercase}
 .entree{width:88px;font-size:max(30*var(--u),12px)}
 @media (hover:hover){.retour:hover{opacity:.7!important}}
 .retour:focus-visible{outline:3px solid #fff;outline-offset:-3px}
@@ -68,12 +70,12 @@ button{appearance:none;border:0;background:none;color:#fff;cursor:pointer;-webki
   .slogan{top:calc(50% + 383*var(--u));font-size:calc(52.4*var(--u))}
   .pixels a{font-size:clamp(20px,5.6vw,46px)}
   .pixels{grid-template:repeat(4,1fr)/repeat(2,1fr)}
-  .scene{--u:min(100vw / 1125,100vh / 1800);background:#12002b}
+  .scene{--u:min(100vw / 1125,var(--h) / 1800);background:#12002b}
   .b1{left:calc(-668*var(--u));top:calc(78*var(--u))}
   .b1 img{-webkit-mask:linear-gradient(transparent 30%,#000 50%);mask:linear-gradient(transparent 30%,#000 50%)}
   .b2{right:calc(-253*var(--u));top:calc(-300*var(--u))}
   .b3{right:calc(-393*var(--u));bottom:auto;top:calc(50% + 86*var(--u))}
-  .b4{left:auto;right:calc(-306*var(--u));bottom:calc(-239*var(--u) - clamp(0px,(2436*var(--u) - 100vh)*.4,200*var(--u)))}
+  .b4{left:auto;right:calc(-306*var(--u));bottom:calc(-239*var(--u) - clamp(0px,(2436*var(--u) - var(--h))*.4,200*var(--u)))}
   .b5{--w:500;--ax:35;--ay:40;left:0;bottom:calc(-10*var(--u))}
   .b6{--ax:45;--ay:85;left:calc(50% - 457*var(--u));top:calc(50% + 333*var(--u))}
 }
@@ -247,7 +249,7 @@ button{appearance:none;border:0;background:none;color:#fff;cursor:pointer;-webki
   let W, H, D, mob, u, cx, cy, cadre, M, boites = [];
   const mesurer = () => {
     const w = scene.clientWidth, h = scene.clientHeight;
-    W = w; H = h; D = Math.min(devicePixelRatio || 1, 2);
+    W = w; H = h; scene.style.setProperty('--h', h + 'px'); D = Math.min(devicePixelRatio || 1, 2);
     mob = W / H <= .8;
     u = mob ? Math.min(W / 1125, H / 1800) : Math.min(W / 3071, H / 1100);
     cx = W * .5; cy = H * .5;
