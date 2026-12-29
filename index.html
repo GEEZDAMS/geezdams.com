@@ -4,21 +4,20 @@
 <meta charset="utf-8">
 <title>GEEZ DAMS</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="GEEZ DAMS. Coming soon.">
+<meta name="description" content="GEEZ DAMS">
 <meta property="og:title" content="GEEZ DAMS">
-<meta property="og:description" content="Coming soon.">
 <meta name="theme-color" content="#1c0033">
 <link rel="icon" type="image/webp" href="assets/bulle-6.webp">
-<link rel="preload" as="image" href="assets/couloir.webp">
 <style>
 @font-face{font-family:"Source Sans 3";src:url(assets/source-sans-3.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Pixel Digivolve";src:url(assets/pixel-digivolve.woff2) format("woff2");font-display:swap}
 *{box-sizing:border-box;margin:0}
 html{background:#1c0033;scrollbar-width:none}
 html::-webkit-scrollbar{display:none}
-.piste{height:600vh}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 /* --u = 1 pixel de la maquette (3071 px de large sur desktop, 1125 px sur mobile) */
 .scene{--u:min(100vw / 3071,100vh / 1100);position:fixed;top:0;left:0;width:100%;height:100vh;overflow:hidden;color:#fff;
-  background:url(assets/couloir.webp) center/cover;font-family:"Source Sans 3","Myriad Pro","Segoe UI",sans-serif}
+  background:url(assets/fond.webp) center/100% 100%;font-family:"Source Sans 3","Myriad Pro","Segoe UI",sans-serif}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 
 /* Bulles : x et y ont chacun leur durée, donc aucune trajectoire ne se répète à l'identique
@@ -35,30 +34,50 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-ev
 .b2{--w:874;--ax:48;--ay:70;--r:5deg;--tx:10.7s;--ty:7.9s;--tr:14.9s;--d:-6.7s;right:calc(-227*var(--u));top:calc(-220*var(--u))}
 .b3{--w:715;--ax:52;--ay:62;--r:5deg;--tx:7.1s;--ty:5.3s;--tr:9.7s;--d:-1.9s;right:calc(-280*var(--u));bottom:calc(23*var(--u))}
 .b4{--w:743;--ax:75;--ay:52;--r:4deg;--tx:9.1s;--ty:6.7s;--tr:12.7s;--d:-8.3s;left:calc(50% + 184*var(--u));bottom:calc(-220*var(--u))}
-.b5{--w:616;--ax:55;--ay:58;--r:6deg;--tx:11.9s;--ty:7.3s;--tr:13.7s;--d:-4.7s;left:calc(-163*var(--u));bottom:calc(-195*var(--u))}
+.b5{--w:616;/* sphère entière, comme sur la maquette */--ax:55;--ay:58;--r:6deg;--tx:11.9s;--ty:7.3s;--tr:13.7s;--d:-4.7s;left:calc(47*var(--u));bottom:calc(-4*var(--u))}
 .b6{--w:116;--ax:70;--ay:105;--r:28deg;--tx:6.1s;--ty:4.3s;--tr:8.9s;--d:-2.3s;left:calc(50% - 1062*var(--u));top:calc(50% + 69*var(--u))}
 
 
 .texte{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.aide{position:absolute;left:50%;top:calc(100svh - 54px);transform:translateX(-50%);font-size:15px;line-height:1;text-align:center;white-space:nowrap}
-.aide::after{content:"";display:block;width:14px;height:14px;margin:0 auto;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);animation:bas 1.6s ease-in-out infinite}
-@keyframes bas{50%{transform:translateY(7px) rotate(45deg)}}
+/* Les 8 pixels de la fin : 4 x 2 sur desktop, 2 x 4 sur mobile */
+.pixels{position:absolute;inset:0;display:grid;grid-template:repeat(2,1fr)/repeat(4,1fr);pointer-events:none;list-style:none;padding:0}
+.pixels a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;height:100%;padding:12px;color:#fff;text-decoration:none;text-align:center;
+  font-family:'Pixel Digivolve','Source Sans 3',sans-serif;font-size:clamp(20px,2.3vw,46px);line-height:1.1;-webkit-tap-highlight-color:transparent;outline:0 solid #fff;outline-offset:-4px;transition:background-color .18s}
+.pixels span{opacity:var(--vu,0);transform:translateY(calc((1 - var(--vu,0))*10px))}
+.pixels.pret{pointer-events:auto}
+.pixels.pret a:hover{background-color:rgba(255,255,255,.14)}
+.pixels a:focus-visible{outline-width:4px}
+.pixels a:active{background-color:rgba(255,255,255,.18)}
+.pixels.secours li{background-image:linear-gradient(var(--c),var(--c));background-size:100% 100%}
+.pixels.secours li{opacity:var(--vu,0)}
+/* Mot « Entrez », et retour depuis les 8 pixels */
+button{appearance:none;border:0;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.entree{position:absolute;left:50%;top:calc(50% + 214*var(--u));transform:translate(-50%,-50%);padding:14px 22px;font:max(51*var(--u),16px)/1 "Source Sans 3","Myriad Pro","Segoe UI",sans-serif;text-transform:uppercase}
+@media (hover:hover){.entree:hover{opacity:.7!important}}
+.entree:active{opacity:.5!important}
+.entree:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.retour{position:absolute;left:50%;top:calc(100svh - 34px);transform:translate(-50%,-50%);width:56px;height:48px}
+.retour::after{content:"";position:absolute;left:21px;top:20px;width:14px;height:14px;border:solid #fff;border-width:2px 0 0 2px;transform:rotate(45deg)}
+.retour:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+[inert]{pointer-events:none}
 
 @media (max-aspect-ratio:4/5){
-  .scene{--u:min(100vw / 1125,100vh / 1800)}
+  .entree{top:calc(50% + 383*var(--u));font-size:calc(52.4*var(--u))}
+  .pixels a{font-size:clamp(20px,5.6vw,46px)}
+  .pixels{grid-template:repeat(4,1fr)/repeat(2,1fr)}
+  .scene{--u:min(100vw / 1125,100vh / 1800);background:#12002b}
   .b1{left:calc(-668*var(--u));top:calc(78*var(--u))}
   .b1 img{-webkit-mask:linear-gradient(transparent 30%,#000 50%);mask:linear-gradient(transparent 30%,#000 50%)}
   .b2{right:calc(-253*var(--u));top:calc(-300*var(--u))}
   .b3{right:calc(-393*var(--u));bottom:auto;top:calc(50% + 86*var(--u))}
   .b4{left:auto;right:calc(-306*var(--u));bottom:calc(-239*var(--u) - clamp(0px,(2436*var(--u) - 100vh)*.4,200*var(--u)))}
-  .b5{left:calc(-184*var(--u));bottom:calc(-121*var(--u))}
+  .b5{--w:500;--ax:35;--ay:40;left:0;bottom:calc(-10*var(--u))}
   .b6{--ax:45;--ay:85;left:calc(50% - 457*var(--u));top:calc(50% + 333*var(--u))}
 }
-@media (prefers-reduced-motion:reduce){.b i,.b img,.aide::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.b i,.b img{animation:none}}
 </style>
 </head>
 <body>
-<div class="piste"></div>
 <main class="scene">
   <canvas id="couloir" aria-hidden="true"></canvas>
   <canvas id="fond" aria-hidden="true"></canvas>
@@ -71,105 +90,174 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-ev
     <div class="b b6"><i class="x"><i class="y"><img src="assets/bulle-6.webp" width="116" height="133" alt=""></i></i></div>
   </div>
   <canvas id="logo" aria-hidden="true"></canvas>
-  <div class="texte"><h1>GEEZ DAMS</h1><p>Coming soon</p></div>
-  <div class="aide" aria-hidden="true"></div>
+  <div class="texte"><h1>GEEZ DAMS</h1></div>
+  <ul class="pixels" aria-label="Portfolio" inert></ul>
+  <button class="entree" type="button">Entrez</button>
+  <button class="retour" type="button" aria-label="Revenir à l'accueil" style="visibility:hidden" inert></button>
 </main>
-<script src="assets/couloir.js"></script>
+<script src="assets/fond.js"></script>
 <script>
 {
+  // --- Les 8 pixels de la fin ----------------------------------------------
+  // Vides pour l'instant. Pour en activer un : {nom: 'Mon projet', lien: '/mon-projet/'}
+  const PAGES = [{}, {}, {}, {}, {}, {}, {}, {}];
   // --- Réglages -----------------------------------------------------------
   const LOGO_Z = .42;                              // moment (0 à 1) où l'on traverse le logo
   const BULLES_Z = [.50, .43, .62, .56, .47, .34]; // moment où l'on dépasse chaque bulle
-  const FLOU = 1;                                  // force du flou de profondeur : 0 = aucun
-  const DOUCEUR = .11;                             // inertie : plus petit = plus doux
-  // Géométrie du couloir, mesurée dans couloir.webp (1920 x 1080)
-  const VX = 961, VY = 534, MUR = 142, RATIO = .897, PAS = .000241;
+  const FLOU = 1;                                  // ouverture de l'objectif : 0 = tout net, 2 = très flou
+  const POINT = [.13, .50];                        // la mise au point quitte le logo, puis atteint la photo
+  const VOYAGE = .78, PIXELS = [.27, .9];          // fin de l'avancée, puis début et fin de la pixelisation (0 à 1 du trajet)
+  const DUREE = 1.7, DUREE_RETOUR = 1;             // secondes : zoom complet après le clic, puis retour à l'accueil
+  // Tout est placé dans le même espace que LOGO_Z et BULLES_Z : la caméra avance de 0 à 1.
+  // Poussières : [couche, distance, retournée, apparition]. Au départ, les cinq premières recomposent la photo exacte
+  const PLANS = [[0, .31, 0, 0], [1, .50, 0, 0], [2, .74, 0, 0], [3, 1.08, 0, 0], [4, 1.6, 0, 0], [0, 1.2, 1, .1], [1, 1.5, 1, .2], [2, 2.1, 1, .3]];
+  const FOND_Z = 3, SOMBRE = .14;                  // distance de la photo, pénombre à l'arrivée
 
   const POLICE = 'px "Source Sans 3","Myriad Pro","Segoe UI",sans-serif';
   const $ = s => document.querySelector(s);
   const P = {geez: new Path2D('M130 201.2 122.3 230H23.9L32.8 197.1H0L43.9 32.9H76.7L85.4 0H249.3L231.7 65.7H198.9L207.8 32.9H109.5L65.6 197.1H127L132.1 193L148.6 131.4H115.9L124.5 98.6H222.9L187.8 230H155L163.9 197.1H135.2ZM220.6 230 282 0H445.9L437.2 32.9H338.9L321.2 98.6H419.5L410.8 131.4H312.5L295 197.1H393.3L384.5 230ZM417.2 230 478.7 0H642.6L633.9 32.9H535.6L517.9 98.6H616.2L607.5 131.4H509.2L491.6 197.1H590L581.1 230ZM797.8 32.9H666.7L675.3 0H872L854.5 65.7H821.7L812.8 98.6H780.1L771.4 131.4H705.8L688.3 197.1H819.4L810.5 230H613.9L640.3 131.4H673.1L681.7 98.6H714.5L723.4 65.7H788.9Z'), dams: new Path2D('M150.3 96.0 166.6 49.1Q167.9 45.1 166.3 43.2Q164.6 41.2 159.6 41.2H87.9L102.2 0.0H194.5Q225.6 0.0 234.4 12.2Q243.3 24.4 236.3 44.4L218.5 96.0ZM121.0 180.9 151.9 91.4H220.1L187.5 185.6Q180.6 205.6 163.3 217.8Q146.0 230.0 114.9 230.0H22.6L36.8 188.8H108.5Q113.6 188.8 116.6 186.8Q119.6 184.9 121.0 180.9ZM79.6 0.0H147.7L68.1 230.0H0.0ZM382.4 151.2 367.1 195.6H242.0L257.4 151.2ZM398.0 230.0H329.4L348.0 68.4L253.5 230.0H186.5L330.4 0.0H413.3ZM569.0 180.2H522.3L524.6 84.5L474.3 230.0H413.6L493.1 0.0H567.5L565.5 122.9L648.5 0.0H722.9L643.3 230.0H583.0L633.5 83.8ZM788.5 177.3 799.8 144.7Q801.1 140.8 799.5 138.8Q797.8 136.9 792.8 136.9H755.4Q725.0 136.9 718.2 124.3Q711.5 111.8 718.4 91.7L734.8 44.4Q741.7 24.4 758.8 12.2Q775.9 0.0 807.0 0.0H860.4Q891.5 0.0 900.2 12.2Q908.8 24.4 901.9 44.4L892.3 72.0H824.2L830.9 52.7Q832.2 48.7 830.6 46.8Q828.9 44.8 823.8 44.8H812.5Q807.5 44.8 804.5 46.8Q801.5 48.7 800.1 52.7L788.3 86.7Q786.9 90.6 788.6 92.6Q790.3 94.6 795.3 94.6H831.9Q862.3 94.6 869.7 106.4Q877.1 118.2 870.2 138.3L853.8 185.6Q846.8 205.6 829.8 217.8Q812.7 230.0 781.6 230.0H728.6Q697.5 230.0 688.6 217.8Q679.8 205.6 686.7 185.6L696.3 158.0H764.4L757.7 177.3Q756.4 181.3 758.0 183.2Q759.7 185.2 764.7 185.2H776.0Q781.1 185.2 784.1 183.2Q787.1 181.3 788.5 177.3Z'), raies: new Path2D('M-50 223.9H1000V230.0H-50ZM-50 209.2H1000V220.8H-50ZM-50 194.3H1000V205.0H-50ZM-50 179.3H1000V189.4H-50ZM-50 164.3H1000V173.8H-50ZM-50 149.4H1000V158.2H-50ZM-50 134.4H1000V142.6H-50ZM-50 119.4H1000V127.1H-50ZM-50 104.5H1000V111.5H-50ZM-50 89.5H1000V95.9H-50ZM-50 74.5H1000V80.3H-50ZM-50 59.6H1000V64.8H-50ZM-50 44.6H1000V49.2H-50ZM-50 29.9H1000V33.6H-50ZM-50 15.0H1000V17.7H-50ZM-50 0.0H1000V2.1H-50Z')};
-  const piste = $('.piste'), scene = $('.scene'), aide = $('.aide');
+  const scene = $('.scene'), entree = $('.entree'), retour = $('.retour'), grille = $('.pixels');
   const bulles = [...document.querySelectorAll('.b')];
   const calme = matchMedia('(prefers-reduced-motion:reduce)');
   const cg = $('#couloir'), cf = $('#fond'), cl = $('#logo');
   const xf = cf.getContext('2d'), xl = cl.getContext('2d');
-  const img = new Image(), flous = [new Image(), new Image(), new Image()];
+  const imgs = [0, 1, 2, 3, 4, 5].map(() => new Image()), img = imgs[0];
   const lisse = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 
-  // --- Couloir : avance réelle, pas un simple agrandissement ----------------
-  // Les murs sont périodiques en profondeur : chaque point est relu dans la même
-  // image fixe, un cran plus loin ou plus près. Les néons restent donc nets.
-  let gl = cg.getContext('webgl', {antialias: false, alpha: false}), U = null;
-  const FS = `precision highp float;
-    uniform sampler2D t, f1, f2, f3; uniform vec2 res, echelle, centre; uniform float d, bord, force;
-    float flou = 0.; // 0 = net, 3 = très flou
-    const vec2 V = vec2(${VX}., ${VY}.); const float M = ${MUR}., K = ${RATIO}, PAS = ${PAS};
-    vec3 lire(vec2 p){
-      vec2 q = (V + p) / vec2(1920., 1080.);
-      vec3 a = texture2D(f1, q).rgb;
-      if (flou < 1.) return mix(texture2D(t, q).rgb, a, flou);
-      vec3 b = texture2D(f2, q).rgb;
-      return flou < 2. ? mix(a, b, flou - 1.) : mix(b, texture2D(f3, q).rgb, flou - 2.);
+  // --- Fond : la photo, et ses poussières réparties sur plusieurs plans -------
+  let gl = cg.getContext('webgl2', {antialias: false, alpha: false}), U = null;
+  // Le flou est celui d'un objectif : un disque dont la taille dépend de l'écart à la mise au point.
+  const N = PLANS.length, T = matchMedia('(pointer:coarse)').matches ? 8 : 12; // T : finesse du flou, allégée sur mobile
+  const FS = `#version 300 es
+    precision highp float;
+    uniform sampler2D t0, t1, t2, t3, t4, t5; uniform vec2 res, centre, px; uniform vec4 cadre; uniform float tourne, zf, rf, ombre;
+    uniform vec4 pl[${N}]; // couche, échelle, force, rayon du flou en pixels
+    uniform float ret[${N}];
+    out vec4 o;
+    vec2 uv(vec2 p, float z){
+      vec2 q = (centre + (p - centre) / z - cadre.xy) / cadre.zw;
+      return tourne > .5 ? vec2(q.y, 1. - q.x) : q;
     }
-    float dedans(vec2 p){ vec2 q = V + p; return smoothstep(0., 160., min(q.x, 1920. - q.x)) * smoothstep(0., 110., min(q.y, 1080. - q.y)); }
+    vec3 lire(float k, vec2 q, float l){
+      if (k < -.5) return textureLod(t0, q, l).rgb;
+      if (k < .5) return textureLod(t1, q, l).rgb;
+      if (k < 1.5) return textureLod(t2, q, l).rgb;
+      if (k < 2.5) return textureLod(t3, q, l).rgb;
+      return k < 3.5 ? textureLod(t4, q, l).rgb : textureLod(t5, q, l).rgb;
+    }
+    vec3 disque(float k, vec2 p, float z, float r, float inv){
+      float g = 2048. / ((tourne > .5 ? cadre.w / px.y : cadre.z / px.x) * z); // finesse de l'image par pixel d'écran
+      float l0 = log2(max(g / (tourne > .5 ? px.y : px.x), 1.));
+      vec2 q = uv(p, z); if (inv > .5) q = 1. - q;
+      if (r < .9) return lire(k, q, l0 + log2(1. + r * .8));
+      float l = max(l0, log2(max(g * r * .72, 1.)));
+      vec3 s = vec3(0.);
+      for (int i = 0; i < ${T}; i++) {
+        float n = float(i), a = n * 2.39996;
+        q = uv(p + vec2(cos(a), sin(a)) * sqrt((n + .5) / ${T}.) * r * px, z); if (inv > .5) q = 1. - q;
+        s += lire(k, q, l);
+      }
+      return s / ${T}.;
+    }
     void main(){
-      vec2 p = (vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) - centre) / echelle;
-      float r = max(max(abs(p.x), abs(p.y) * K), .001), mur = 1. / (1. / M - d);
-      vec3 c;
-      if (r < mur) c = lire(clamp(p * M / mur, vec2(-131., -148.), vec2(131., 148.)));
-      else {
-        flou = 3. * force * smoothstep(.22, 1.05, r / bord); // plus c'est proche, plus c'est flou
-        float f = fract(d / PAS), a = f * PAS, z = 1. / r;
-        float ka = z / (z + a), kb = z / max(z + a - PAS, 1e-5);
-        float wa = (1. - f) * step(M, r * ka), wb = f * dedans(p * kb) * step(1e-5, z + a - PAS);
-        wa += (1. - step(1e-4, wa + wb));
-        c = (lire(p * ka) * wa + lire(p * kb) * wb) / (wa + wb);
+      vec2 p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
+      vec3 c = disque(-1., p, zf, rf, 0.) * ombre;
+      for (int i = 0; i < ${N}; i++) {
+        vec4 k = pl[i];
+        if (k.z <= .002) continue;
+        vec3 g = (disque(k.x, p, k.y, k.w, ret[i]) - .50196) * 2.;
+        g = sign(g) * max(abs(g) - .02 / (1. + k.w), 0.);
+        c += g * k.z * (1. + min(k.w * .16, 2.2)); // les points lumineux gardent leur éclat en devenant des disques
       }
       c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 200.;
-      gl_FragColor = vec4(c, 1.);
+      o = vec4(c, 1.);
     }`;
+  // Pixelisation : la scène est réduite dans une grille de 1024 x 512 cases. À chaque étape,
+  // 4 cases fusionnent en une seule, exactement alignée, jusqu'à n'en laisser que 8.
+  const PS = `#version 300 es
+    precision highp float;
+    uniform sampler2D s; uniform vec2 res, taille; uniform float niveau;
+    out vec4 o;
+    vec3 vif(vec3 c, float n){ // la moyenne ternit les couleurs : on leur rend leur éclat
+      float g = dot(c, vec3(.3, .5, .2));
+      return clamp(mix(vec3(g), c, 1. + .3 * n) * (1. + .22 * n) + vec3(.035, .0, .075) * n, 0., 1.);
+    }
+    void main(){
+      vec2 q = gl_FragCoord.xy / res;
+      float k = min(floor(niveau), 7.), f = niveau - k;
+      vec2 n1 = taille / exp2(k + 1.), id = (floor(q * n1) + .5) / n1;
+      float h = length((id - .5) * 1.25) * .55;       // la fusion part du centre et gagne les bords
+      float m = smoothstep(h, h + .45, f);
+      vec3 a = textureLod(s, q, k).rgb, b = textureLod(s, id, k + 1.).rgb;
+      float e = smoothstep(2., 8., niveau);
+      o = k < 1. ? vec4(b, m) : vec4(vif(mix(a, b, m), e), 1.);
+    }`;
+  let pr1, pr2, V = null, tampon, cible;
+  const initPix = sh => {
+    pr2 = gl.createProgram();
+    gl.attachShader(pr2, sh(gl.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(pr2, sh(gl.FRAGMENT_SHADER, PS)); gl.bindAttribLocation(pr2, 0, 'a'); gl.linkProgram(pr2);
+    if (!gl.getProgramParameter(pr2, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(pr2)); return; }
+    V = Object.fromEntries(['s', 'res', 'taille', 'niveau'].map(n => [n, gl.getUniformLocation(pr2, n)]));
+    tampon = gl.createFramebuffer(); cible = null;
+  };
+  const viser = () => { // texture de travail, 1024 x 512 ou 512 x 1024
+    const [w, h] = mob ? [512, 1024] : [1024, 512];
+    gl.activeTexture(gl.TEXTURE7); if (cible) gl.bindTexture(gl.TEXTURE_2D, cible.t);
+    if (!cible || cible.w !== w) {
+      if (cible) gl.deleteTexture(cible.t);
+      cible = {t: gl.createTexture(), w, h};
+      gl.bindTexture(gl.TEXTURE_2D, cible.t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST_MIPMAP_NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, tampon);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, cible.t, 0);
+    return [w, h];
+  };
   const initGL = () => {
     const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); return o; };
-    const pr = gl.createProgram();
-    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+    const pr = pr1 = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
     gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
-    gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { gl = null; return; }
+    gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(pr)); gl = null; return; }
     gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a');
-    gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
-    [img, ...flous].forEach((im, i) => {
-    gl.activeTexture(gl.TEXTURE0 + i);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
-    gl.uniform1i(gl.getUniformLocation(pr, i ? 'f' + i : 't'), i);
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    imgs.forEach((im, i) => {
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+      gl.uniform1i(gl.getUniformLocation(pr, 't' + i), i);
+      gl.generateMipmap(gl.TEXTURE_2D); // réductions utilisées pour le flou
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     });
-    U = Object.fromEntries(['res', 'echelle', 'centre', 'd', 'bord', 'force'].map(n => [n, gl.getUniformLocation(pr, n)]));
+    initPix(sh);
+    if (V) U = Object.fromEntries(['res', 'centre', 'px', 'cadre', 'tourne', 'zf', 'rf', 'ombre', 'pl', 'ret'].map(n => [n, gl.getUniformLocation(pr, n)]));
   };
 
   // --- Mise en page ---------------------------------------------------------
-  let W, H, D, mob, u, sx, sy, cx, cy, course, murFinal, M, boites = [];
+  let W, H, D, mob, u, cx, cy, cadre, M, boites = [];
   const mesurer = () => {
     const w = scene.clientWidth, h = scene.clientHeight;
     W = w; H = h; D = Math.min(devicePixelRatio || 1, 2);
     mob = W / H <= .8;
     u = mob ? Math.min(W / 1125, H / 1800) : Math.min(W / 3071, H / 1100);
-    if (mob) { sy = H / 1080 * 1.086; sx = sy * .6735; }
-    else sx = sy = Math.max(W / 1920, H / 1080) * 1.02;
     cx = W * .5; cy = H * .5;
-    murFinal = mob ? Math.min(W * .45, H * .3) : Math.min(W * .34, H * .62);
-    course = 1 / MUR - sx / murFinal;
+    // cadrage de la photo, mesuré sur les maquettes : étirée sur desktop, tournée d'un quart de tour sur mobile
+    if (mob) { const m = Math.max(W / 1125, H / 2436); cadre = [cx - 691.5 * m, cy - 1218 * m, 1451 * m, 3071 * m]; }
+    else { const w = Math.max(W, H * 1.25), h = Math.max(H, W / 2.5); cadre = [cx - w / 2, cy - h / 2, w, h]; }
     M = Math.round(Math.min(W, H) * .2);
     cl.style.cssText = `inset:auto;left:${-M}px;top:${-M}px;width:${W + 2 * M}px;height:${H + 2 * M}px`; cl.dl = 0;
-    for (const c of [cg, cf]) { c.width = Math.round(W * D); c.height = Math.round(H * D); }
+    cf.width = Math.round(W * D); cf.height = Math.round(H * D); tailler();
     boites = bulles.map(b => [b.offsetLeft + b.offsetWidth / 2, b.offsetTop + b.offsetHeight / 2]);
   };
 
-  // Flou, en pixels d'écran, d'un objet qui paraît z fois plus grand qu'au départ
-  const nappe = (z, k, max) => Math.min(max, FLOU * k * Math.pow(Math.max(0, z - 1.04), 1.2));
+  let qualite = 1;
+  const tailler = () => { cg.width = Math.round(W * D * qualite); cg.height = Math.round(H * D * qualite); };
 
   // --- Dessin ---------------------------------------------------------------
   const trace = (x, path, X, Y, s, sv = s) => {
@@ -178,39 +266,56 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-ev
     x.fill(path); x.restore();
   };
   const dessiner = p => {
-    const fixe = calme.matches, a = fixe ? (p > .5 ? 1 : 0) : 1 - Math.pow(1 - Math.min(1, p / .94), 1.35);
-    const d = course * a;
+    const fixe = calme.matches, a = fixe ? (p > .5 ? 1 : 0) : 1 - Math.pow(1 - Math.min(1, p / VOYAGE), 1.35);
+    const pix = fixe ? a : Math.min(1, Math.max(0, (p - PIXELS[0]) / (PIXELS[1] - PIXELS[0]))), niveau = 8 * Math.pow(pix, .85);
+    const zf = FOND_Z / (FOND_Z - a), ombre = 1 - SOMBRE * lisse(.1, .7, a);
+    // Mise au point : sur le logo au départ, puis elle glisse vers le fond pendant qu'on le traverse.
+    // L'objectif s'ouvre dès le début du zoom : la page d'accueil, elle, reste détaillée.
+    const net = Math.max(a + .1, LOGO_Z * Math.pow(FOND_Z / LOGO_Z, lisse(POINT[0], POINT[1], a))) - a;
+    const ouverture = fixe ? 0 : FLOU * 5.5 * Math.min(W, H * 1.6) / 1158 * (mob ? 1.6 : 1) * (.1 + .9 * lisse(0, .13, a));
+    const rayon = (z, max) => Math.min(max, ouverture * Math.abs(1 / Math.max(z - a, .03) - 1 / net)); // en pixels d'écran
     if (gl && U) {
-      gl.viewport(0, 0, cg.width, cg.height);
-      gl.uniform2f(U.res, cg.width, cg.height); gl.uniform2f(U.echelle, sx * D, sy * D); gl.uniform2f(U.centre, cx * D, cy * D); gl.uniform1f(U.d, d);
-      const bord = Math.max(W / 2 / sx, H / 2 / sy * RATIO);
-      // flou maximal limité par l'écart entre deux néons, pour qu'on les devine toujours
-      const maxi = Math.min(3, Math.max(.5, 1 + Math.log2(bord * bord * PAS / 5 / 7))) / 3;
-      gl.uniform1f(U.bord, bord); gl.uniform1f(U.force, fixe ? 0 : Math.min(1, FLOU * maxi * lisse(0, .22, a)));
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.useProgram(pr1);
+      gl.uniform1f(U.tourne, mob ? 1 : 0); gl.uniform1f(U.zf, zf); gl.uniform1f(U.ombre, ombre);
+      gl.uniform1f(U.rf, rayon(FOND_Z, 60));
+      const v = PLANS.flatMap(([couche, z, , debut]) => {
+        const reste = 1 - a / z, e = reste > .04 ? 1 / reste : 1;
+        const force = reste > .04 ? lisse(.05, .3, reste) * (debut ? lisse(debut, debut + .3, a) : 1) : 0;
+        return [couche, e, force, rayon(z, 60)];
+      });
+      gl.uniform4fv(U.pl, v); gl.uniform1fv(U.ret, PLANS.map(q => q[2]));
+      const scene = (w, h) => {
+        const x = w / W, y = h / H;
+        gl.viewport(0, 0, w, h); gl.uniform2f(U.res, w, h); gl.uniform2f(U.centre, cx * x, cy * y); gl.uniform2f(U.px, x, y);
+        gl.uniform4f(U.cadre, cadre[0] * x, cadre[1] * y, cadre[2] * x, cadre[3] * y);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      if (niveau > 0) { scene(...viser()); gl.generateMipmap(gl.TEXTURE_2D); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+      if (niveau < 1) scene(cg.width, cg.height);
+      if (niveau > 0) {
+        gl.useProgram(pr2); gl.viewport(0, 0, cg.width, cg.height);
+        gl.uniform1i(V.s, 7); gl.uniform2f(V.res, cg.width, cg.height); gl.uniform2f(V.taille, cible.w, cible.h); gl.uniform1f(V.niveau, niveau);
+        if (niveau < 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
+        gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND);
+      }
     }
-
-    // Coming Soon, posé sur le mur du fond
-    const mur = MUR * sx / (1 - MUR * d);
     xf.setTransform(D, 0, 0, D, 0, 0); xf.clearRect(0, 0, W, H); xf.globalAlpha = 1;
     if (!U && img.naturalWidth) { // sans WebGL : simple agrandissement
-      const z = 1 / (1 - MUR * d);
-      xf.drawImage(img, cx - VX * sx * z, cy - VY * sy * z, 1920 * sx * z, 1080 * sy * z);
-    }
-    const vu = fixe ? a : lisse(.36, .62, a);
-    if (vu > 0) {
-      // en tout petit, taille fixée à l'arrivée
-      const s = mur / murFinal;
-      xf.save(); xf.translate(cx, cy); xf.scale(s, s);
-      xf.fillStyle = '#fff'; xf.globalAlpha = vu;
-      xf.font = Math.max((mob ? 52 : 51) * u, 14) + POLICE; xf.textAlign = 'center'; xf.textBaseline = 'middle';
-      xf.fillText('COMING SOON', 0, 0);
+      const [x, y, w, h] = cadre;
+      xf.save(); xf.translate(cx, cy); xf.scale(zf, zf); xf.translate(x - cx, y - cy);
+      if (mob) { xf.translate(w, 0); xf.rotate(Math.PI / 2); xf.drawImage(img, 0, 0, h, w); } else xf.drawImage(img, 0, 0, w, h);
       xf.restore();
     }
 
+    // Les 8 pixels deviennent des liens une fois la photo entièrement fondue
+    const vu = lisse(.9, 1, pix);
+    grille.style.setProperty('--vu', vu.toFixed(3));
+    grille.classList.toggle('pret', vu > .5);
+    grille.classList.toggle('secours', !U);
+
     // Logo : la caméra passe à travers
     const reste = 1 - a / LOGO_Z;
-    const fl = fixe || reste <= .02 ? 0 : nappe(1 / reste, mob ? 3 : 4, M * .4);
+    const fl = fixe || reste <= .02 ? 0 : rayon(LOGO_Z, M * .8) * .5;
     const dl = fl > 3 ? 1 : D; // flou : inutile de dessiner en haute définition
     if (cl.dl !== dl) { cl.dl = dl; cl.width = Math.round((W + 2 * M) * dl); cl.height = Math.round((H + 2 * M) * dl); }
     xl.setTransform(1, 0, 0, 1, 0, 0); xl.clearRect(0, 0, cl.width, cl.height);
@@ -232,33 +337,88 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-ev
       const z = 1 / r, [bx, by] = boites[i];
       b.style.transform = `translate(${(bx - cx) * (z - 1)}px,${(by - cy) * (z - 1)}px) scale(${z})`;
       b.style.opacity = lisse(.16, .4, r);
-      const fb = fixe ? 0 : nappe(z, mob ? 5 : 8, 40) / z;
+      const fb = fixe ? 0 : rayon(BULLES_Z[i], 80) * .5 / z;
       b.style.filter = fb > .2 ? `blur(${fb.toFixed(1)}px)` : '';
     });
-    aide.style.opacity = 1 - lisse(.01, .06, p);
+    // « Entrez » est posé sur le même plan que le logo : on le traverse avec lui
+    const ez = reste > .02 ? 1 / reste : 0;
+    entree.style.visibility = ez ? '' : 'hidden';
+    if (ez) {
+      entree.style.transform = `translate(-50%,-50%) translateY(${(mob ? 383 : 214) * u * (ez - 1)}px) scale(${ez})`;
+      entree.style.opacity = lisse(.03, .3, reste);
+      entree.style.filter = fl > .15 ? `blur(${(fl / ez).toFixed(2)}px)` : '';
+    }
+    retour.style.opacity = vu; retour.style.visibility = vu > 0 ? '' : 'hidden';
   };
 
-  // --- Scroll ---------------------------------------------------------------
-  let vise = 0, ici = -1, enCours = false;
-  const lire = () => { const m = piste.offsetHeight - innerHeight; vise = m > 0 ? Math.min(1, Math.max(0, scrollY / m)) : 0; };
-  const pas = () => {
-    const e = vise - ici;
-    ici = ici < 0 || calme.matches || Math.abs(e) < .0002 ? vise : ici + e * DOUCEUR;
-    dessiner(ici);
-    enCours = ici !== vise;
-    if (enCours) requestAnimationFrame(pas);
+  // --- Liens ----------------------------------------------------------------
+  const SECOURS = ['#1c0e4a', '#6a1f86', '#c2316f', '#5a1688', '#0d0a33', '#1b1055', '#5b1a7f', '#3d1378'];
+  PAGES.forEach(({nom, lien}, i) => {
+    const li = document.createElement('li');
+    li.style.setProperty('--c', SECOURS[i]);
+    if (nom && lien) { const a = document.createElement('a'), t = document.createElement('span'); a.href = lien; t.textContent = nom; a.append(t); li.append(a); }
+    grille.append(li);
+  });
+  if (!PAGES.some(q => q.lien)) grille.setAttribute('aria-hidden', 'true');
+
+  // --- Entrée : le zoom se joue tout seul -----------------------------------
+  // Rythme du zoom, [moment, vitesse] : départ doux, puis deux fois plus vite une fois le logo traversé
+  const RYTHME = [[0, 0], [.12, .85], [.4, .85], [.52, 1.7], [.85, 1.7], [1, .1]];
+  const parcours = t => { // distance parcourue au moment t
+    let d = 0;
+    for (let i = 1; i < RYTHME.length; i++) {
+      const [t0, v0] = RYTHME[i - 1], [t1, v1] = RYTHME[i];
+      if (t <= t0) break;
+      const x = Math.min(t, t1), v = v0 + (v1 - v0) * (x - t0) / (t1 - t0);
+      d += (v0 + v) / 2 * (x - t0);
+    }
+    return d;
+  };
+  const doux = t => t >= 1 ? 1 : parcours(t) / parcours(1);
+  let temps = 0, sens = 0, vite = 1, enCours = false, avant = 0;
+  const lancer = s => {
+    if (sens) { vite = 4; return; } // deuxième appui pendant le zoom : on accélère
+    if (s > 0 ? temps >= 1 : temps <= 0) return;
+    sens = s; vite = 1; entree.inert = retour.inert = grille.inert = true;
+    if (calme.matches) temps = s > 0 ? 1 : 0;
+    reveiller();
+  };
+  const arriver = () => {
+    const fin = sens > 0; sens = 0;
+    entree.inert = fin; retour.inert = grille.inert = !fin;
+    (fin ? grille.querySelector('a') || retour : entree).focus({preventScroll: true});
+  };
+  let vues = 0, duree = 0;
+  const pas = t => {
+    if (avant && t - avant < 250) { duree += t - avant; vues++; }
+    if (vues >= 12) { // appareil lent : le fond est calculé en moins fin plutôt que de saccader
+      if (duree / vues > 22 && D * qualite > .75) { qualite *= .8; tailler(); }
+      vues = duree = 0;
+    }
+    const dt = avant ? Math.min(.1, (t - avant) / 1000) : 1 / 60; avant = t;
+    if (sens) temps = Math.min(1, Math.max(0, temps + sens * vite * dt / (sens > 0 ? DUREE : DUREE_RETOUR)));
+    dessiner(doux(temps) * PIXELS[1]);
+    if (sens && (sens > 0 ? temps >= 1 : temps <= 0)) arriver();
+    enCours = sens !== 0;
+    if (enCours) requestAnimationFrame(pas); else avant = vues = duree = 0;
   };
   const reveiller = () => { if (!enCours) { enCours = true; requestAnimationFrame(pas); } };
-  const tout = () => { mesurer(); lire(); reveiller(); };
-  addEventListener('scroll', () => { lire(); reveiller(); }, {passive: true});
+  const tout = () => { mesurer(); reveiller(); };
+  entree.addEventListener('click', e => { e.stopPropagation(); lancer(1); });
+  retour.addEventListener('click', e => { e.stopPropagation(); lancer(-1); });
+  scene.addEventListener('click', () => { if (sens) vite = 4; });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') lancer(-1);
+    else if (e.key === 'Enter' && !e.repeat && !e.target.closest('a,button')) lancer(1); // la touche Entrée marche aussi
+  });
   addEventListener('resize', tout);
   calme.addEventListener('change', reveiller);
   cg.addEventListener('webglcontextlost', e => { e.preventDefault(); U = null; });
   cg.addEventListener('webglcontextrestored', () => { initGL(); reveiller(); });
   const charge = (im, src) => new Promise(ok => { im.onload = im.onerror = ok; im.src = src; });
-  // images intégrées dans couloir.js : WebGL refuse celles d'une autre origine
-  Promise.all([charge(img, window.COULOIR || 'assets/couloir.webp'), ...flous.map((im, i) => charge(im, window.FLOUS?.[i] || 'assets/couloir.webp'))])
-    .then(() => { try { if (gl) initGL(); } catch { U = null; } reveiller(); });
+  // images intégrées dans fond.js : WebGL refuse celles d'une autre origine
+  Promise.all(imgs.map((im, i) => charge(im, window.FOND?.[i] || 'assets/fond.webp')))
+    .then(() => { try { if (gl && window.FOND) initGL(); } catch { U = null; } reveiller(); });
   document.fonts?.load('20px "Source Sans 3"').then(reveiller, () => {});
   tout();
 }
