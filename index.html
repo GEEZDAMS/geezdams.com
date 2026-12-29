@@ -51,19 +51,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-ev
 .pixels a:active{background-color:rgba(255,255,255,.18)}
 .pixels.secours li{background-image:linear-gradient(var(--c),var(--c));background-size:100% 100%}
 .pixels.secours li{opacity:var(--vu,0)}
-/* Mot « Entrez », et retour depuis les 8 pixels */
+/* « Pixels stylés » sous le logo, « Entrez » en bas, et retour depuis les 8 pixels */
 button{appearance:none;border:0;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.entree{position:absolute;left:50%;top:calc(50% + 214*var(--u));transform:translate(-50%,-50%);padding:14px 22px;font:max(51*var(--u),16px)/1 "Source Sans 3","Myriad Pro","Segoe UI",sans-serif;text-transform:uppercase}
+.slogan{position:absolute;left:50%;top:calc(50% + 214*var(--u));transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;font:max(51*var(--u),16px)/1 "Source Sans 3","Myriad Pro","Segoe UI",sans-serif;text-transform:uppercase}
 @media (hover:hover){.entree:hover{opacity:.7!important}}
 .entree:active{opacity:.5!important}
 .entree:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.retour{position:absolute;left:50%;top:calc(100svh - 34px);transform:translate(-50%,-50%);width:72px;height:48px;font:max(22*var(--u),9px)/1 "Source Sans 3","Myriad Pro","Segoe UI",sans-serif;text-transform:uppercase}
+.entree,.retour{position:absolute;left:50%;top:calc(100svh - 34px);transform:translate(-50%,-50%);width:72px;height:48px;font:max(22*var(--u),9px)/1 "Source Sans 3","Myriad Pro","Segoe UI",sans-serif;text-transform:uppercase}
 @media (hover:hover){.retour:hover{opacity:.7!important}}
 .retour:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 [inert]{pointer-events:none}
 
 @media (max-aspect-ratio:4/5){
-  .entree{top:calc(50% + 383*var(--u));font-size:calc(52.4*var(--u))}
+  .slogan{top:calc(50% + 383*var(--u));font-size:calc(52.4*var(--u))}
   .pixels a{font-size:clamp(20px,5.6vw,46px)}
   .pixels{grid-template:repeat(4,1fr)/repeat(2,1fr)}
   .scene{--u:min(100vw / 1125,100vh / 1800);background:#12002b}
@@ -93,6 +93,7 @@ button{appearance:none;border:0;background:none;color:#fff;cursor:pointer;-webki
   <canvas id="logo" aria-hidden="true"></canvas>
   <div class="texte"><h1>GEEZ DAMS</h1></div>
   <ul class="pixels" aria-label="Portfolio" inert></ul>
+  <p class="slogan">Pixels stylés</p>
   <button class="entree" type="button">Entrez</button>
   <button class="retour" type="button" aria-label="Retour à l'accueil" style="visibility:hidden" inert>Retour</button>
 </main>
@@ -117,7 +118,7 @@ button{appearance:none;border:0;background:none;color:#fff;cursor:pointer;-webki
   const POLICE = 'px "Source Sans 3","Myriad Pro","Segoe UI",sans-serif';
   const $ = s => document.querySelector(s);
   const P = {geez: new Path2D('M130 201.2 122.3 230H23.9L32.8 197.1H0L43.9 32.9H76.7L85.4 0H249.3L231.7 65.7H198.9L207.8 32.9H109.5L65.6 197.1H127L132.1 193L148.6 131.4H115.9L124.5 98.6H222.9L187.8 230H155L163.9 197.1H135.2ZM220.6 230 282 0H445.9L437.2 32.9H338.9L321.2 98.6H419.5L410.8 131.4H312.5L295 197.1H393.3L384.5 230ZM417.2 230 478.7 0H642.6L633.9 32.9H535.6L517.9 98.6H616.2L607.5 131.4H509.2L491.6 197.1H590L581.1 230ZM797.8 32.9H666.7L675.3 0H872L854.5 65.7H821.7L812.8 98.6H780.1L771.4 131.4H705.8L688.3 197.1H819.4L810.5 230H613.9L640.3 131.4H673.1L681.7 98.6H714.5L723.4 65.7H788.9Z'), dams: new Path2D('M150.3 96.0 166.6 49.1Q167.9 45.1 166.3 43.2Q164.6 41.2 159.6 41.2H87.9L102.2 0.0H194.5Q225.6 0.0 234.4 12.2Q243.3 24.4 236.3 44.4L218.5 96.0ZM121.0 180.9 151.9 91.4H220.1L187.5 185.6Q180.6 205.6 163.3 217.8Q146.0 230.0 114.9 230.0H22.6L36.8 188.8H108.5Q113.6 188.8 116.6 186.8Q119.6 184.9 121.0 180.9ZM79.6 0.0H147.7L68.1 230.0H0.0ZM382.4 151.2 367.1 195.6H242.0L257.4 151.2ZM398.0 230.0H329.4L348.0 68.4L253.5 230.0H186.5L330.4 0.0H413.3ZM569.0 180.2H522.3L524.6 84.5L474.3 230.0H413.6L493.1 0.0H567.5L565.5 122.9L648.5 0.0H722.9L643.3 230.0H583.0L633.5 83.8ZM788.5 177.3 799.8 144.7Q801.1 140.8 799.5 138.8Q797.8 136.9 792.8 136.9H755.4Q725.0 136.9 718.2 124.3Q711.5 111.8 718.4 91.7L734.8 44.4Q741.7 24.4 758.8 12.2Q775.9 0.0 807.0 0.0H860.4Q891.5 0.0 900.2 12.2Q908.8 24.4 901.9 44.4L892.3 72.0H824.2L830.9 52.7Q832.2 48.7 830.6 46.8Q828.9 44.8 823.8 44.8H812.5Q807.5 44.8 804.5 46.8Q801.5 48.7 800.1 52.7L788.3 86.7Q786.9 90.6 788.6 92.6Q790.3 94.6 795.3 94.6H831.9Q862.3 94.6 869.7 106.4Q877.1 118.2 870.2 138.3L853.8 185.6Q846.8 205.6 829.8 217.8Q812.7 230.0 781.6 230.0H728.6Q697.5 230.0 688.6 217.8Q679.8 205.6 686.7 185.6L696.3 158.0H764.4L757.7 177.3Q756.4 181.3 758.0 183.2Q759.7 185.2 764.7 185.2H776.0Q781.1 185.2 784.1 183.2Q787.1 181.3 788.5 177.3Z'), raies: new Path2D('M-50 223.9H1000V230.0H-50ZM-50 209.2H1000V220.8H-50ZM-50 194.3H1000V205.0H-50ZM-50 179.3H1000V189.4H-50ZM-50 164.3H1000V173.8H-50ZM-50 149.4H1000V158.2H-50ZM-50 134.4H1000V142.6H-50ZM-50 119.4H1000V127.1H-50ZM-50 104.5H1000V111.5H-50ZM-50 89.5H1000V95.9H-50ZM-50 74.5H1000V80.3H-50ZM-50 59.6H1000V64.8H-50ZM-50 44.6H1000V49.2H-50ZM-50 29.9H1000V33.6H-50ZM-50 15.0H1000V17.7H-50ZM-50 0.0H1000V2.1H-50Z')};
-  const scene = $('.scene'), entree = $('.entree'), retour = $('.retour'), grille = $('.pixels');
+  const scene = $('.scene'), slogan = $('.slogan'), entree = $('.entree'), retour = $('.retour'), grille = $('.pixels');
   const bulles = [...document.querySelectorAll('.b')];
   const calme = matchMedia('(prefers-reduced-motion:reduce)');
   const cg = $('#couloir'), cf = $('#fond'), cl = $('#logo');
@@ -341,14 +342,16 @@ button{appearance:none;border:0;background:none;color:#fff;cursor:pointer;-webki
       const fb = fixe ? 0 : rayon(BULLES_Z[i], 80) * .5 / z;
       b.style.filter = fb > .2 ? `blur(${fb.toFixed(1)}px)` : '';
     });
-    // « Entrez » est posé sur le même plan que le logo : on le traverse avec lui
+    // « Pixels stylés » est posé sur le même plan que le logo : on le traverse avec lui
     const ez = reste > .02 ? 1 / reste : 0;
-    entree.style.visibility = ez ? '' : 'hidden';
+    slogan.style.visibility = ez ? '' : 'hidden';
     if (ez) {
-      entree.style.transform = `translate(-50%,-50%) translateY(${(mob ? 383 : 214) * u * (ez - 1)}px) scale(${ez})`;
-      entree.style.opacity = lisse(.03, .3, reste);
-      entree.style.filter = fl > .15 ? `blur(${(fl / ez).toFixed(2)}px)` : '';
+      slogan.style.transform = `translate(-50%,-50%) translateY(${(mob ? 383 : 214) * u * (ez - 1)}px) scale(${ez})`;
+      slogan.style.opacity = lisse(.03, .3, reste);
+      slogan.style.filter = fl > .15 ? `blur(${(fl / ez).toFixed(2)}px)` : '';
     }
+    // « Entrez » reste en bas et s'efface dès le départ ; « Retour » prend sa place à l'arrivée
+    const ve = lisse(.7, 1, reste); entree.style.opacity = ve; entree.style.visibility = ve > 0 ? '' : 'hidden';
     retour.style.opacity = vu; retour.style.visibility = vu > 0 ? '' : 'hidden';
   };
 
