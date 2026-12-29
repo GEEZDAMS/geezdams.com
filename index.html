@@ -57,8 +57,8 @@ button{appearance:none;border:0;background:none;color:#fff;cursor:pointer;-webki
 @media (hover:hover){.entree:hover{opacity:.7!important}}
 .entree:active{opacity:.5!important}
 .entree:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.retour{position:absolute;left:50%;top:calc(100svh - 34px);transform:translate(-50%,-50%);width:56px;height:48px}
-.retour::after{content:"";position:absolute;left:21px;top:20px;width:14px;height:14px;border:solid #fff;border-width:2px 0 0 2px;transform:rotate(45deg)}
+.retour{position:absolute;left:50%;top:calc(100svh - 34px);transform:translate(-50%,-50%);width:72px;height:48px;font:max(22*var(--u),9px)/1 "Source Sans 3","Myriad Pro","Segoe UI",sans-serif;text-transform:uppercase}
+@media (hover:hover){.retour:hover{opacity:.7!important}}
 .retour:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 [inert]{pointer-events:none}
 
@@ -94,7 +94,7 @@ button{appearance:none;border:0;background:none;color:#fff;cursor:pointer;-webki
   <div class="texte"><h1>GEEZ DAMS</h1></div>
   <ul class="pixels" aria-label="Portfolio" inert></ul>
   <button class="entree" type="button">Entrez</button>
-  <button class="retour" type="button" aria-label="Revenir à l'accueil" style="visibility:hidden" inert></button>
+  <button class="retour" type="button" aria-label="Retour à l'accueil" style="visibility:hidden" inert>Retour</button>
 </main>
 <script src="assets/fond.js"></script>
 <script>
